@@ -2964,6 +2964,8 @@ type StreamObjectDataOutReq struct {
 	// Deprecated: Marked as deprecated in dynizer.proto.
 	RefUuid       string     `protobuf:"bytes,2,opt,name=ref_uuid,json=refUuid,proto3" json:"ref_uuid,omitempty"`
 	ObjectRef     *ObjectRef `protobuf:"bytes,3,opt,name=object_ref,json=objectRef,proto3" json:"object_ref,omitempty"`
+	Offset        int64      `protobuf:"varint,4,opt,name=offset,proto3" json:"offset,omitempty"`
+	Length        int64      `protobuf:"varint,5,opt,name=length,proto3" json:"length,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3019,6 +3021,20 @@ func (x *StreamObjectDataOutReq) GetObjectRef() *ObjectRef {
 		return x.ObjectRef
 	}
 	return nil
+}
+
+func (x *StreamObjectDataOutReq) GetOffset() int64 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *StreamObjectDataOutReq) GetLength() int64 {
+	if x != nil {
+		return x.Length
+	}
+	return 0
 }
 
 // StreamObjectDataOutResponse
@@ -11263,13 +11279,15 @@ const file_dynizer_proto_rawDesc = "" +
 	".ObjectRefB@\x92A=2;The **ObjectReference** to which the bytes will be written.R\tobjectRef\x126\n" +
 	"\x04data\x18\x02 \x01(\fB\"\x92A\x1f2\x1dThe **Object** data as bytes.R\x04data\x12P\n" +
 	"\fcontent_type\x18\x03 \x01(\tB-\x92A*2(The content type of the data (optional).R\vcontentType:-\x92A*\n" +
-	"(2&Stream data for an **ObjectReference**\"\x98\x04\n" +
+	"(2&Stream data for an **ObjectReference**\"\xf4\b\n" +
 	"\x16StreamObjectDataOutReq\x12\xb5\x01\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x0f.ObjectDataTypeB\x8f\x01\x92A\x89\x012\x86\x01The **ObjectReference** Type for which the bytes will be read. This field is used to support legacy clients. Use 'object_ref' instead.\x18\x01R\x04type\x12\xab\x01\n" +
 	"\bref_uuid\x18\x02 \x01(\tB\x8f\x01\x92A\x89\x012\x86\x01The **ObjectReference** UUID for which the bytes will be read. This field is used to support legacy clients. Use 'object_ref' instead.\x18\x01R\arefUuid\x12i\n" +
 	"\n" +
 	"object_ref\x18\x03 \x01(\v2\n" +
-	".ObjectRefB>\x92A;29The **ObjectReference** for which the bytes will be read.R\tobjectRef:-\x92A*\n" +
+	".ObjectRefB>\x92A;29The **ObjectReference** for which the bytes will be read.R\tobjectRef\x12\xd6\x02\n" +
+	"\x06offset\x18\x04 \x01(\x03B\xbd\x02\x92A\xb9\x022\xb6\x02The zero-based byte offset at which reading starts (optional). When both 'offset' and 'length' are 0, the whole **Object** is streamed. An offset equal to the size of the **Object** is valid and yields no data. A negative offset, or an offset greater than the size of the **Object**, is rejected with an error.R\x06offset\x12\x80\x02\n" +
+	"\x06length\x18\x05 \x01(\x03B\xe7\x01\x92A\xe3\x012\xe0\x01The number of bytes to read starting at 'offset' (optional). 0 means read up to the end of the **Object**. A length that runs past the end of the **Object** is cut off at the end. A negative length is rejected with an error.R\x06length:-\x92A*\n" +
 	"(2&Stream data for an **ObjectReference**\"\xd8\x01\n" +
 	"\x16StreamObjectDataOutRes\x126\n" +
 	"\x04data\x18\x01 \x01(\fB\"\x92A\x1f2\x1dThe **Object** data as bytes.R\x04data\x12P\n" +
