@@ -22,8 +22,7 @@ node_modules
 package.json
 package-lock.json
 
-# Proto libs
-custom
+# Proto libs (downloaded by `make install`)
 google
 protoc-gen-openapiv2
 

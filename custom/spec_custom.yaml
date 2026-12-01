@@ -1,0 +1,455 @@
+paths:
+  /api/v2/objects/download/{type}/{uuid}:
+    get:
+      summary: Download an object
+      description: Downloads an object of provided type and UUID. Returns the raw bytes of the object.
+      operationId: DownloadObject
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            type: string
+            format: binary
+        "400":
+          description: Invalid Argument
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+      - name: type
+        description: The type of the object.
+        in: path
+        required: true
+        type: string
+      - name: uuid
+        description: The UUID of the object.
+        in: path
+        required: true
+        type: string
+      tags:
+        - Objects
+
+  /api/v2/objects/upload/{type}/{uuid}:
+    post:
+      summary: Upload an object
+      description: Uploads an object of provided type and UUID. Accepts the raw bytes of the object.
+      operationId: UploadObject
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            {}
+        "400":
+          description: Invalid Argument
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+      - name: type
+        description: The type of the object.
+        in: path
+        required: true
+        type: string
+      - name: uuid
+        description: The UUID of the object.
+        in: path
+        required: true
+        type: string
+      - in: body
+        name: raw_bytes
+        required: true
+        schema:
+          type: string
+          format: binary
+      tags:
+        - Objects
+
+  /api/v2/docs:
+    get:
+      summary: Download the docs
+      description: Downloads the docs of Dynizer in HTML format.
+      operationId: DownloadDocs
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            type: string
+            format: binary
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      tags:
+        - Documentation
+
+  /api/v2/docs/{file}:
+    get:
+      summary: Download the docs
+      description: Downloads the docs of Dynizer in HTML format (index.html).
+      operationId: DownloadDocsFile
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            type: string
+            format: binary
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+      - name: file
+        description: The documentation filename.
+        in: path
+        required: true
+        type: string
+      tags:
+        - Documentation
+
+  /api/v2/spec:
+    get:
+      summary: Download the spec
+      description: Downloads the spec of Dynizer in format defined by the Accept header (default = application/yaml, others = application/json).
+      operationId: DownloadSpec
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            type: string
+            format: binary
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      tags:
+        - Documentation
+
+  /api/v2/spec/{file}:
+    get:
+      summary: Download the spec
+      description: Downloads the spec of Dynizer in the format defined by the Accept header and filename (application/yaml = dynizer.swagger.yaml, application/json = dynizer.swagger.json).
+      operationId: DownloadSpecFile
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            type: string
+            format: binary
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+      - name: file
+        description: The spec filename.
+        in: path
+        required: true
+        type: string
+      tags:
+        - Documentation
+
+  /api/v2/proto:
+    get:
+      summary: Download the proto definition
+      description: Downloads the proto definition of Dynizer.
+      operationId: DownloadProto
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            type: string
+            format: binary
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      tags:
+        - Documentation
+
+  /api/v2/experimental/chat:
+    post:
+      summary: Chat (experimental)
+      description: Send a chat message and receive a complete response. The server may invoke tools (DQL queries, web search) and an optional critic-writer refinement pass before returning the final answer. This endpoint is experimental and may have breaking changes.
+      operationId: Chat
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            type: object
+            properties:
+              content:
+                type: string
+                description: The assistant's response text.
+              tool_calls:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    tool:
+                      type: string
+                    args:
+                      type: string
+                    result:
+                      type: string
+              iterations:
+                type: integer
+              fallback:
+                type: boolean
+              critic_rounds:
+                type: integer
+        "400":
+          description: Invalid Argument
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required:
+              - messages
+            properties:
+              messages:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    role:
+                      type: string
+                      description: "Message role: user, assistant, or system."
+                    content:
+                      type: string
+              max_tokens:
+                type: integer
+              temperature:
+                type: number
+                format: double
+              web_search:
+                type: boolean
+              local_search:
+                type: boolean
+              k:
+                type: integer
+                description: Top-k for local similarity search.
+              actions:
+                type: array
+                items:
+                  type: string
+                description: Limit searches to these actions.
+              verify:
+                type: boolean
+                description: Enable critic-writer refinement pass.
+              dql:
+                type: array
+                items:
+                  type: string
+                description: DQL statements to execute for context before the agent loop.
+      tags:
+        - Experimental
+
+  /api/v2/experimental/chat/stream:
+    post:
+      summary: Chat stream (experimental)
+      description: Send a chat message and receive a stream of Server-Sent Events (SSE). Events include tool calls, pipeline stages, per-token content, critic verdicts, and a terminal done event. This endpoint is experimental and may have breaking changes.
+      operationId: ChatStream
+      consumes:
+        - application/json
+      produces:
+        - text/event-stream
+      responses:
+        "200":
+          description: A stream of SSE events. Each event has type (tool_call, critic, stage, content, content_reset, done, error) and a corresponding payload.
+          schema:
+            type: string
+        "400":
+          description: Invalid Argument
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required:
+              - messages
+            properties:
+              messages:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    role:
+                      type: string
+                    content:
+                      type: string
+              max_tokens:
+                type: integer
+              temperature:
+                type: number
+                format: double
+              web_search:
+                type: boolean
+              local_search:
+                type: boolean
+              k:
+                type: integer
+              actions:
+                type: array
+                items:
+                  type: string
+              verify:
+                type: boolean
+              dql:
+                type: array
+                items:
+                  type: string
+      tags:
+        - Experimental
+
+  /api/v2/proto/{file}:
+    get:
+      summary: Download the proto definition
+      description: Downloads the proto definition of Dynizer (dynizer.proto).
+      operationId: DownloadProtoFile
+      responses:
+        "200":
+          description: A successful response.
+          schema:
+            type: string
+            format: binary
+        "401":
+          description: Unauthorized call
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Unexpected internal error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        default:
+          description: An unexpected error response.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+      parameters:
+      - name: file
+        description: The proto filename.
+        in: path
+        required: true
+        type: string
+      tags:
+        - Documentation
