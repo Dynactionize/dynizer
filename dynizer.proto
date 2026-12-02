@@ -1564,6 +1564,18 @@ message StreamObjectDataOutReq {
             description: "The **ObjectReference** for which the bytes will be read."
         }
     ];
+
+    int64 offset = 4 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            description: "The zero-based byte offset at which reading starts (optional). When both 'offset' and 'length' are 0, the whole **Object** is streamed. An offset equal to the size of the **Object** is valid and yields no data. A negative offset, or an offset greater than the size of the **Object**, is rejected with an error."
+        }
+    ];
+
+    int64 length = 5 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            description: "The number of bytes to read starting at 'offset' (optional). 0 means read up to the end of the **Object**. A length that runs past the end of the **Object** is cut off at the end. A negative length is rejected with an error."
+        }
+    ];
 }
 
 // StreamObjectDataOutResponse

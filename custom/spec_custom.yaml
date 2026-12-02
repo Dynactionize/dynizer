@@ -2,14 +2,54 @@ paths:
   /api/v2/objects/download/{type}/{uuid}:
     get:
       summary: Download an object
-      description: Downloads an object of provided type and UUID. Returns the raw bytes of the object.
+      description: |-
+        Downloads an object of provided type and UUID. Returns the raw bytes of the object.
+
+        A part of the object can be requested with the `Range` request header. A single byte range is supported, in the forms `bytes=a-b`, `bytes=a-` and `bytes=-n` (the last n bytes). A range that runs past the end of the object is cut off at the end.
+
+        The whole object is returned with a `200` when the `Range` header uses another unit than bytes, asks for several ranges, or is sent together with an `If-Range` header.
       operationId: DownloadObject
       responses:
         "200":
-          description: A successful response.
+          description: A successful response with the whole object.
           schema:
             type: string
             format: binary
+          headers:
+            Accept-Ranges:
+              type: string
+              description: Always `bytes`. Tells that byte range requests are supported.
+            Content-Length:
+              type: integer
+              format: int64
+              description: The size of the object in bytes. Left out when the object store does not report the size.
+        "206":
+          description: Partial content. The requested byte range of the object.
+          schema:
+            type: string
+            format: binary
+          headers:
+            Accept-Ranges:
+              type: string
+              description: Always `bytes`.
+            Content-Range:
+              type: string
+              description: The byte range that is returned and the total size of the object, as `bytes <first>-<last>/<size>`.
+            Content-Length:
+              type: integer
+              format: int64
+              description: The number of bytes in the returned range.
+        "416":
+          description: Range not satisfiable. The byte range is malformed or lies outside the object.
+          schema:
+            $ref: '#/definitions/rpcStatus'
+          headers:
+            Accept-Ranges:
+              type: string
+              description: Always `bytes`.
+            Content-Range:
+              type: string
+              description: The total size of the object, as `bytes */<size>`.
         "400":
           description: Invalid Argument
           schema:
@@ -36,6 +76,11 @@ paths:
         description: The UUID of the object.
         in: path
         required: true
+        type: string
+      - name: Range
+        description: The byte range of the object to return, for example `bytes=0-1023`, `bytes=1024-` or `bytes=-512`. When left out, the whole object is returned.
+        in: header
+        required: false
         type: string
       tags:
         - Objects
